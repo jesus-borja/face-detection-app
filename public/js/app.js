@@ -55,7 +55,11 @@ async function start() {
 
     setStatus("pidiendo acceso a cámara…");
     const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user" },
+        video: {
+            facingMode: "user",
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+        },
         audio: false,
     });
     els.video.srcObject = stream;
@@ -113,6 +117,7 @@ async function stop() {
         els.video.srcObject = null;
     }
     tracker?.dispose();
+    tracker = null;
 
     if (els.chkSave.checked) {
         const ok = await saveSession("/api/sessions", {

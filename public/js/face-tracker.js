@@ -1,5 +1,7 @@
 import { ema, clamp } from "./utils.js";
 
+let CASCADES_LOADED = false; // evita recargar/duplicar archivos en FS
+
 /**
  * FaceTracker sin cv.VideoCapture:
  * - Dibuja el <video> en un canvas offscreen (this.feed).
@@ -39,6 +41,14 @@ export class FaceTracker {
     }
 
     async loadCascades() {
+        if (CASCADES_LOADED) {
+            // Ya están en el FS virtual y los clasificadores pueden volver a cargar por nombre
+            this.face.load("face.xml");
+            this.eyes.load("eyes.xml");
+            this.mouth.load("mouth.xml");
+            return;
+        }
+
         const files = [
             {
                 url: "./vendor/opencv/haarcascades/haarcascade_frontalface_default.xml",
@@ -53,15 +63,37 @@ export class FaceTracker {
                 name: "mouth.xml",
             },
         ];
+
         for (const f of files) {
             const res = await fetch(f.url);
             if (!res.ok) throw new Error(`No se pudo cargar ${f.url}`);
             const buf = new Uint8Array(await res.arrayBuffer());
-            cv.FS_createDataFile("/", f.name, buf, true, false);
+
+            // Si ya existe, borramos; si no existe, FS_unlink fallará y lo ignoramos.
+            try {
+                cv.FS_unlink("/" + f.name);
+            } catch (e) {}
+
+            // Crear archivo en FS virtual
+            try {
+                cv.FS_createDataFile("/", f.name, buf, true, false);
+            } catch (e) {
+                // Si el error es porque ya existe, lo ignoramos
+                // (por si algún navegador corrió el unlink de manera asíncrona)
+                console.debug(
+                    "[FS] createDataFile ya existía:",
+                    f.name,
+                    e?.message
+                );
+            }
         }
+
+        // Cargar clasificadores desde el FS virtual
         this.face.load("face.xml");
         this.eyes.load("eyes.xml");
         this.mouth.load("mouth.xml");
+
+        CASCADES_LOADED = true;
     }
 
     async init() {
