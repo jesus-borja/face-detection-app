@@ -1,8 +1,8 @@
 {
-  "fps": 20,
-  "blink": { "earThreshold": 0.22, "minFrames": 2 },
-  "brow":  { "deltaThreshold": 0.06, "minFrames": 2, "warmupFrames": 30 },
-  "mouth": { "marThreshold": 0.62, "minFrames": 2 },
+  "fps": 15,
+  "blink": { "earThreshold": 0.000, "minFrames": 2 },
+  "brow":  { "deltaThreshold": 0.01, "minFrames": 1, "warmupFrames": 30 },
+  "mouth": { "marThreshold": 0.592, "minFrames": 2 },
   "smoothing": { "alpha": 0.6 },
   "draw": { "faceRect": true, "features": true }
 }
