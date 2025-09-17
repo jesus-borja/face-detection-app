@@ -1,0 +1,10 @@
+<footer class="bg-light border-top mt-5">
+    <div class="container py-3 small d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>&copy; <span id="year"></span> · Desarrollado por <strong>Jesús Borja</strong> · <a
+                href="www.github.com/jesus-borja">@jesus-borja</a></div>
+        <div class="text-muted">OpenCV.js - Face Recognition and Gesture Capture · Bootstrap 5</div>
+    </div>
+    <script>
+        document.currentScript.parentElement.querySelector('#year').textContent = new Date().getFullYear();
+    </script>
+</footer>
